@@ -16,9 +16,9 @@ void main() {
     platform = MethodChannelScreenSecurity();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (MethodCall call) async {
-      log.add(call);
-      return null;
-    });
+          log.add(call);
+          return null;
+        });
   });
 
   tearDown(() {
@@ -59,11 +59,11 @@ void main() {
     test('propagates PlatformException from the native side', () async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (_) async {
-        throw PlatformException(
-          code: 'NO_ACTIVITY',
-          message: 'Activity is not available',
-        );
-      });
+            throw PlatformException(
+              code: 'NO_ACTIVITY',
+              message: 'Activity is not available',
+            );
+          });
 
       await expectLater(
         platform.enableScreenSecurity(),
@@ -98,11 +98,11 @@ void main() {
     test('propagates PlatformException from the native side', () async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (_) async {
-        throw PlatformException(
-          code: 'NO_ACTIVITY',
-          message: 'Activity is not available',
-        );
-      });
+            throw PlatformException(
+              code: 'NO_ACTIVITY',
+              message: 'Activity is not available',
+            );
+          });
 
       await expectLater(
         platform.disableScreenSecurity(),
@@ -132,10 +132,7 @@ void main() {
       await platform.enableScreenSecurity();
 
       expect(log, hasLength(3));
-      expect(
-        log.map((c) => c.method),
-        everyElement('enableScreenSecurity'),
-      );
+      expect(log.map((c) => c.method), everyElement('enableScreenSecurity'));
     });
 
     test('disable → enable → disable records calls in correct order', () async {

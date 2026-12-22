@@ -114,4 +114,58 @@ class RunnerTests: XCTestCase {
       "Expected nil result when disabling an already-disabled plugin, got \(String(describing: receivedResult))"
     )
   }
+
+  // MARK: - add-to-app / container view controllers
+
+  private func call(_ plugin: KidpechScreenSecurityPlugin, _ method: String) -> Any? {
+    var received: Any? = "unset"
+    let done = expectation(description: "\(method) result called")
+    plugin.handle(FlutterMethodCall(methodName: method, arguments: nil)) {
+      received = $0
+      done.fulfill()
+    }
+    waitForExpectations(timeout: 10)
+    return received
+  }
+
+  /// A window whose root is a navigation controller, like an add-to-app host.
+  private func makeNavigationHost() -> (UIWindow, UIViewController) {
+    let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+    let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: UIScreen.main.bounds)
+    let content = UIViewController()
+    window.rootViewController = UINavigationController(rootViewController: content)
+    window.isHidden = false
+    window.layoutIfNeeded()
+    return (window, content)
+  }
+
+  func testEnableDisable_registrarViewControllerInsideNavigationController_keepsHierarchy() {
+    let (window, content) = makeNavigationHost()
+    defer { window.isHidden = true }
+    let originalSuperview = content.view.superview
+    let plugin = KidpechScreenSecurityPlugin(
+      windowProvider: { nil }, viewControllerProvider: { content })
+
+    XCTAssertNil(call(plugin, "enableScreenSecurity"))
+    XCTAssertTrue(content.view.superview?.superview is UITextField)
+    XCTAssertTrue(content.view.window === window)
+
+    XCTAssertNil(call(plugin, "disableScreenSecurity"))
+    XCTAssertTrue(content.view.superview === originalSuperview)
+    XCTAssertFalse(originalSuperview?.subviews.contains { $0 is UITextField } ?? true)
+  }
+
+  func testEnable_whenSecureLayerMissing_failsClosedAndKeepsView() {
+    let (window, content) = makeNavigationHost()
+    defer { window.isHidden = true }
+    let originalSuperview = content.view.superview
+    let plugin = KidpechScreenSecurityPlugin(
+      windowProvider: { nil }, viewControllerProvider: { content },
+      secureContainer: { _ in nil })
+
+    let error = call(plugin, "enableScreenSecurity") as? FlutterError
+    XCTAssertEqual(error?.code, "SECURE_LAYER_UNAVAILABLE")
+    XCTAssertTrue(content.view.superview === originalSuperview)
+    XCTAssertFalse(originalSuperview?.subviews.contains { $0 is UITextField } ?? true)
+  }
 }

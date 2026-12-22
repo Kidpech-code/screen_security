@@ -75,10 +75,7 @@ internal class ScreenSecurityPluginTest {
 
         plugin.onMethodCall(MethodCall("enableScreenSecurity", null), result)
 
-        verify(activity!!.window).setFlags(
-            WindowManager.LayoutParams.FLAG_SECURE,
-            WindowManager.LayoutParams.FLAG_SECURE,
-        )
+        verify(activity!!.window).addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         verify(result).success(null)
     }
 
@@ -134,5 +131,53 @@ internal class ScreenSecurityPluginTest {
         plugin.onMethodCall(MethodCall("enableScreenSecurity", null), result)
 
         verify(result).success(null)
+    }
+
+    // ── Activity recreation keeps protection ──────────────────────────────────
+
+    private fun newBinding(): Pair<ActivityPluginBinding, Window> {
+        val window = Mockito.mock(Window::class.java)
+        val activity = Mockito.mock(Activity::class.java)
+        Mockito.`when`(activity.window).thenReturn(window)
+        val binding = Mockito.mock(ActivityPluginBinding::class.java)
+        Mockito.`when`(binding.activity).thenReturn(activity)
+        return binding to window
+    }
+
+    @Test
+    fun enabled_thenReattachedForConfigChanges_reappliesFlagSecure() {
+        val (plugin, _) = buildPlugin(withActivity = true)
+        plugin.onMethodCall(MethodCall("enableScreenSecurity", null), Mockito.mock(MethodChannel.Result::class.java))
+        plugin.onDetachedFromActivityForConfigChanges()
+
+        val (binding, window) = newBinding()
+        plugin.onReattachedToActivityForConfigChanges(binding)
+
+        verify(window).addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    @Test
+    fun enabled_thenNewActivityAttached_reappliesFlagSecure() {
+        val (plugin, _) = buildPlugin(withActivity = true)
+        plugin.onMethodCall(MethodCall("enableScreenSecurity", null), Mockito.mock(MethodChannel.Result::class.java))
+        plugin.onDetachedFromActivity()
+
+        val (binding, window) = newBinding()
+        plugin.onAttachedToActivity(binding)
+
+        verify(window).addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    @Test
+    fun disabled_thenNewActivityAttached_doesNotSetFlagSecure() {
+        val (plugin, _) = buildPlugin(withActivity = true)
+        plugin.onMethodCall(MethodCall("enableScreenSecurity", null), Mockito.mock(MethodChannel.Result::class.java))
+        plugin.onMethodCall(MethodCall("disableScreenSecurity", null), Mockito.mock(MethodChannel.Result::class.java))
+        plugin.onDetachedFromActivity()
+
+        val (binding, window) = newBinding()
+        plugin.onAttachedToActivity(binding)
+
+        verify(window, never()).addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 }

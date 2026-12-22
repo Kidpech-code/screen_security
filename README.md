@@ -34,6 +34,12 @@ layer. Managed deployments can also disable iPhone Mirroring through device poli
 See Apple's
 [device-management restrictions](https://developer.apple.com/documentation/devicemanagement/restrictions).
 
+On iOS only the Flutter view is protected. Native content presented over it, such as
+a `UIAlertController`, another view controller, or a platform view presented outside
+the Flutter view, is not covered. If UIKit's secure text-field layer cannot be found,
+`enable()` throws a `PlatformException` with code `SECURE_LAYER_UNAVAILABLE` instead
+of reporting protection that is not in place.
+
 ## Features
 
 - Enables or disables protection at runtime with a small async API.
@@ -46,7 +52,7 @@ See Apple's
 
 ```yaml
 dependencies:
-  screen_security: ^1.1.3
+  screen_security: ^1.2.0
 ```
 
 ## Usage
@@ -70,10 +76,14 @@ authorization.
 
 | Platform | Declared minimum |
 | --- | --- |
-| Android | API 24 (compile SDK 34+) |
-| iOS | 13.0 |
-| Flutter | 3.3.0 |
-| Dart | 2.18.0 |
+| Android | API 24 (compile SDK 36+) |
+| iOS | 13.0 (CocoaPods or Swift Package Manager) |
+| Flutter | 3.44.0 |
+| Dart | 3.12.0 |
+
+Flutter 3.44 is the floor because the Android build relies on Flutter's built-in
+Kotlin support (the plugin no longer applies the Kotlin Gradle Plugin itself) and iOS
+uses `FlutterPluginRegistrar.viewController` and the `FlutterFramework` Swift package.
 
 The declared Flutter and Dart floors remain compatibility contracts for package
 consumers. Maintainer validation uses the Flutter version pinned in `.fvmrc`; releases

@@ -19,6 +19,9 @@ class KidpechScreenSecurityPlugin :
     private lateinit var channel: MethodChannel
     private var activity: Activity? = null
 
+    // Remembered so a recreated Activity gets FLAG_SECURE again.
+    private var secure = false
+
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel = MethodChannel(binding.binaryMessenger, "kidpech_screen_security")
         channel.setMethodCallHandler(this)
@@ -29,10 +32,8 @@ class KidpechScreenSecurityPlugin :
             "enableScreenSecurity" -> {
                 val act = activity
                 if (act != null) {
-                    act.window.setFlags(
-                        WindowManager.LayoutParams.FLAG_SECURE,
-                        WindowManager.LayoutParams.FLAG_SECURE
-                    )
+                    act.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    secure = true
                     result.success(null)
                 } else {
                     result.error("NO_ACTIVITY", "Activity is not available", null)
@@ -42,6 +43,7 @@ class KidpechScreenSecurityPlugin :
                 val act = activity
                 if (act != null) {
                     act.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    secure = false
                     result.success(null)
                 } else {
                     result.error("NO_ACTIVITY", "Activity is not available", null)
@@ -56,7 +58,7 @@ class KidpechScreenSecurityPlugin :
     }
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
-        activity = binding.activity
+        attach(binding.activity)
     }
 
     override fun onDetachedFromActivityForConfigChanges() {
@@ -64,7 +66,12 @@ class KidpechScreenSecurityPlugin :
     }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
-        activity = binding.activity
+        attach(binding.activity)
+    }
+
+    private fun attach(act: Activity) {
+        activity = act
+        if (secure) act.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
     override fun onDetachedFromActivity() {
