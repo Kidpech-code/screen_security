@@ -1,5 +1,27 @@
 ## Unreleased
 
+## 1.2.0 - 2026-12-22
+
+- Android: `FLAG_SECURE` is applied again when the Activity is recreated or
+  reattached after a configuration change, so protection no longer silently drops
+  while Dart still considers it enabled.
+- Android: supports AGP 9 built-in Kotlin. The plugin no longer applies the Kotlin
+  Gradle Plugin or pins AGP/KGP in a `buildscript` block, sets the JVM target with
+  `kotlin { compilerOptions }`, compiles against SDK 36, and drops the unused
+  manifest `package` attribute (#35).
+- iOS: finds the Flutter view through `FlutterPluginRegistrar.viewController`, so
+  add-to-app hosts and apps whose root is a navigation or tab controller work.
+  The secure layer is inserted where the Flutter view was and the view is put back
+  there on `disable()`. The window lookup remains as a fallback.
+- iOS: `enable()` now fails closed with `SECURE_LAYER_UNAVAILABLE` when UIKit's
+  secure text-field layer cannot be found, instead of attaching to an unprotected
+  view and reporting success.
+- iOS: adds Swift Package Manager support. Sources and the privacy manifest moved
+  to `ios/screen_security/Sources/screen_security/`; CocoaPods keeps working.
+  The podspec now declares Swift 5.9.
+- Raised the minimum supported SDKs to Flutter 3.44.0 and Dart 3.12.0, which the
+  changes above require. Older SDKs keep resolving 1.1.3.
+
 ## 1.1.3 - 2026-10-22
 
 - Kept example localization dependencies compatible with the pinned Flutter

@@ -2,6 +2,7 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'screen_security_method_channel.dart';
 
+/// The interface that platform implementations of `screen_security` extend.
 abstract class ScreenSecurityPlatform extends PlatformInterface {
   /// Constructs a ScreenSecurityPlatform.
   ScreenSecurityPlatform() : super(token: _token);
@@ -26,12 +27,14 @@ abstract class ScreenSecurityPlatform extends PlatformInterface {
   /// Enables best-effort screenshot and screen-recording protection.
   Future<void> enableScreenSecurity() {
     throw UnimplementedError(
-        'enableScreenSecurity() has not been implemented.');
+      'enableScreenSecurity() has not been implemented.',
+    );
   }
 
   /// Disables screen security, allowing screenshots and screen recording.
   Future<void> disableScreenSecurity() {
     throw UnimplementedError(
-        'disableScreenSecurity() has not been implemented.');
+      'disableScreenSecurity() has not been implemented.',
+    );
   }
 }
